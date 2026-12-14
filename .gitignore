@@ -2,3 +2,6 @@
 *.FCStd1
 *.3mf
 *.FCBak
+
+*.stl
+__pycache__/
