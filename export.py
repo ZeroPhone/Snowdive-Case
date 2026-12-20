@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 # thanks to https://gist.github.com/hyOzd/2e75a9816cfabeb5b4aa
 
-print("Starting script")
+print("")
+print("Starting Snowdive case part export script")
+print("Please give FreeCAD some time to think...")
+print("")
 
 import os, sys
 import FreeCAD
@@ -17,10 +20,15 @@ objs = []
 for o in FreeCAD.ActiveDocument.Objects:
     #if o.Visibility and len(o.InList) == 0: # visible, and top-level
     if len(o.InList) == 0: # top-level
+         # filtering out objects before they get processed
         if not hasattr(o, "Type"):
-            print(f"Exporting {o.Label}"); objs.append(o)
-        else:
-            print(f"Ignoring {o.Label}") # mostly for imported objects like PCB v1 and v2
+            if "mockup" not in o.Label:
+                if not o.Label.startswith("Sketch"):
+                    # print(f"Exporting {o.Label}") # commented out cause it's mostly just confusing
+                    objs.append(o)
+                    continue
+        # didn't `continue`
+        print(f"Ignoring {o.Label}") # mostly for imported objects like PCB v1 and v2
 
 # Currently no compound models are needed - this might change in the future
 #compound_objs = {'':"Lid"}
