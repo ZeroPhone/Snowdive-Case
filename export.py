@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
 # thanks to https://gist.github.com/hyOzd/2e75a9816cfabeb5b4aa
 
+import os, sys
+try:
+    import FreeCAD
+except ModuleNotFoundError as e:
+    print("Please don't run the export script standalone!")
+    print("It needs to be run from inside FreeCAD, either as:")
+    print("")
+    print("$ freecad export.py")
+    print("")
+    print("or as:")
+    print("")
+    print("$ flatpak run org.freecad.FreeCAD export.py")
+    exit(2)
+import Part
+
 print("")
 print("Starting Snowdive case part export script")
 print("Please give FreeCAD some time to think...")
 print("")
-
-import os, sys
-import FreeCAD
-import Part
 
 FreeCAD.loadFile("top_pizero.FCStd")
 
@@ -28,20 +39,33 @@ for o in FreeCAD.ActiveDocument.Objects:
                     objs.append(o)
                     continue
         # didn't `continue`
-        print(f"Ignoring {o.Label}") # mostly for imported objects like PCB v1 and v2
+        pass
+        # commented out to shorten output more
+        #print(f"Ignoring {o.Label}") # mostly for imported objects like PCB v1 and v2
 
 # Currently no compound models are needed - this might change in the future
 #compound_objs = {'':"Lid"}
 compound_objs = {}
 
+name_trims = [
+  "Stand base",
+  "Bottom hinges",
+  "Bottom flat-battery cover",
+  "Top back cover",
+  "Top back port cover",
+  "Top front cover",
+  "Bottom keyboard lid",
+]
+
 for obj in objs:
     # first export all non-compound so that the simplest stuff always succeeds
     if obj.Label not in compound_objs:
-        if obj.Label.startswith("Sketch"):
-            continue
-        if "mockup" in obj.Label:
-            continue
-        filename = base_filename + "_" + obj.Label + ".stl"
+        label = obj.Label
+        if any(label.startswith(trim) for trim in name_trims):
+            for trim in name_trims:
+                if label.startswith(trim):
+                    label = trim; continue
+        filename = base_filename + ":" + label + ".stl"
         obj.Shape.exportStl(filename)
         print(f"Exported {filename}")
 
@@ -49,7 +73,7 @@ for obj in objs:
     # now we only work on compound objects
     if obj.Label not in compound_objs:
         continue
-    filename = base_filename + "_" + obj.Label + ".stl"
+    filename = base_filename + ":" + obj.Label + ".stl"
     add_obj_name_start = compound_objs[obj.Label]
     add_obj = None
     for other_obj in objs:
