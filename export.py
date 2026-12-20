@@ -31,6 +31,8 @@ for obj in objs:
     if obj.Label not in compound_objs:
         if obj.Label.startswith("Sketch"):
             continue
+        if "mockup" in obj.Label:
+            continue
         filename = base_filename + "_" + obj.Label + ".stl"
         obj.Shape.exportStl(filename)
         print(f"Exported {filename}")
